@@ -15,7 +15,8 @@ ap.add_argument("--end", type=float, default=4.0, help="片尾卡时长（秒）
 args = ap.parse_args()
 
 tl = json.load(open(args.src, encoding="utf-8"))
-out = [{"id": "TITLE", "kind": "card", "dur": args.title}] + out + [
+tl = list(tl)
+out = [{"id": "TITLE", "kind": "card", "dur": args.title}] + tl + [
     {"id": "END", "kind": "card", "dur": args.end}
 ]
 json.dump(out, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

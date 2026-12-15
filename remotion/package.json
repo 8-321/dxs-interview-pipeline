@@ -4,7 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "studio": "remotion studio",
+    "studio": "remotion studio src/index.ts",
+    "story": "python story_core.py ../sample/timeline.demo.json ../sample/scenes_demo.py",
+    "stills": "node render.mjs stills out/stills 53 176 265 343 430 636 672",
+    "video": "node render.mjs video out/demo.mp4 * * 6",
     "render": "remotion render"
   },
   "dependencies": {

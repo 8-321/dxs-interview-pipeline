@@ -1,0 +1,23 @@
+name: Bug report
+description: Something in the pipeline or the Remotion render is broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Command you ran, what you expected, what you got.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      placeholder: "Windows 11 / Node 24 / Python 3.12 / Remotion 4.0.242"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      render: shell

@@ -18,18 +18,32 @@ def title():
     KF.append(('title', T.t0 + 2.2))
 
 
+
+def hook():
+    A = G('S01')
+    t0, t1 = A.t0, A.t1
+    sc = Scene('hook', t0, {'type': 'dark', 'v': 3, 'particles': True})
+    sc.cam(t0, x=930, y=500, s=1.12)
+    sc.cam(max(t0, A.k('副业', -0.3)), x=930, y=520, s=1.0, d=0.9)
+    sc.add('bignum', t0 + 0.02, x=880, y=500, v='3', count=[0, 3, 0], ct=t0 + 0.3, cd=0.6,
+           size=540, unit='个月', kicker='从想法到一份副业', cap='示例 · 虚构内容', anim='zoom', ad=0.5,
+           nodof=True, sfx='kaching')
+    sc.add('tag', t0 + 0.5, txt='用 AI 做一个小工具', x=1430, y=300, size=44)
+    show(sc, t0, t1)
+    KF.append(('hook', t1 - 0.3))
+
 def who():
     A = G('S02')
     t0, t1 = A.t0, A.t1
     sc = Scene('who', t0, {'type': 'dark', 'v': 1})
     X, Y, cw, ch, gap = 960, 560, 600, 570, 48
-    sc.cam(t0, x=960, y=560, s=1.0)
+    sc.cam(t0, x=960, y=560, s=0.86)
     sc.add('wall', t0 + 0.02, x=X, y=Y, cols=3, cw=cw, ch=ch, gap=gap, nodof=True, sfx='whoosh', cards=[
         dict(word='大三', size=230, ty=0.10, sub='某大学', ss=54, en='JUNIOR', es=24),
         dict(word='工科', size=230, ty=0.10, sub='工科专业', ss=50, en='ENGINEERING', es=22),
-        dict(word='AI 小工具', size=120, ty=0.12, sub='一份副业', ss=48, en='SIDE PROJECT', es=22)],
+        dict(word='AI 工具', size=110, ty=0.12, sub='一份副业', ss=48, en='SIDE PROJECT', es=22)],
         focus=[[t0, -1], [max(t0, A.k('大三', -0.2)), 0], [A.k('大学', -0.1), 1], [A.k('小A', -0.1), 2]])
-    show(sc, t0, t1, **host(sc))
+    show(sc, t0, t1)
     KF.append(('who', t1 - 0.3))
 
 
@@ -42,7 +56,7 @@ def cost():
            size=540, unit='块', kicker='启动成本', cap='示例金额 · 虚构内容', anim='zoom', ad=0.5,
            nodof=True, sfx='kaching')
     sc.add('tag', t0 + 0.5, txt='≈ 一顿饭钱', x=1430, y=300, size=44)
-    show(sc, t0, t1, **host(sc))
+    show(sc, t0, t1)
     KF.append(('cost', t1 - 0.3))
 
 
@@ -55,7 +69,7 @@ def income():
            kicker='示例数据 · 单位：元', unit='元', src='示例值，非真实收入', lw=300,
            rows=[dict(l='做之前', v=1500, out=True), dict(l='做之后', v=3000)],
            hi=[[t0, -1], [max(t0, A.k('生活费', -0.2)), 1]], anim='up', ad=0.6, rot=-2, nodof=True, sfx='whoosh')
-    show(sc, t0, t1, **host(sc))
+    show(sc, t0, t1)
     KF.append(('income', t1 - 0.3))
 
 
@@ -72,7 +86,7 @@ def quick():
     sc.add('wall', t0 + 0.02, x=X, y=Y, cols=3, cw=cw, ch=ch, gap=gap, nodof=True, sfx='pop',
            cards=cards,
            focus=[[t0, -1], [max(t0, A.k('做出来', -0.2)), 0], [max(t0, C.k('方法', -0.2)), 2]])
-    show(sc, t0, t1, **host(sc))
+    show(sc, t0, t1)
     KF.append(('quick', t1 - 0.3))
 
 
@@ -84,4 +98,4 @@ def end():
     KF.append(('end', E.t0 + 1.2))
 
 
-title(); who(); cost(); income(); quick(); end()
+title(); hook(); who(); cost(); income(); quick(); end()

@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a new scene, theme or pipeline step
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should it do
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: Reference clip timestamp, sketch, or code snippet.

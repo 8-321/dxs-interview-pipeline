@@ -1,25 +1,25 @@
-# public/ 需要自备的素材
+# Bundled assets
 
-仓库不包含任何图片、字体、视频和音乐。渲染前按下面结构放进来：
+This folder ships everything the demo needs:
 
-```
-public/
-  clips/
-    demo.mp4          # 1920x1080 / 24fps，timeline 里 src 指向它
-  fonts/
-    YouShe.ttf        # 优设标题黑（官方渠道下载）
-    NotoSC.ttf        # 思源黑体
-    Quicksand.ttf
-    Bebas.ttf
-    DDINCond.ttf
-    Oswald.ttf
-    NotoSerifSC.ttf
-    MaShanZheng.ttf
-    FusionPixel12.woff2
-  music/
-    bed.mp3           # 垫底音乐，注意授权
-  logos/              # 片中用到的品牌 Logo
-  plates/             # 底图
-```
+| Path | Source | License |
+|---|---|---|
+| `fonts/` | SIL OFL 1.1 fonts (see `fonts/LICENSES.txt`) | OFL 1.1 |
+| `plates/fin_*.jpg`, `styles7/fin7_*.jpg`, `styles7/paper_dark.jpg`, `tex/fiber.jpg`, `fx/noise.png`, `icons/coins.png` | `xiaolin-explainer-packaging` theme textures | MIT |
+| `clips/demo.mp4` | synthetic ffmpeg gradient | generated, no real person |
 
-字体缺省时 `lib.tsx` 会回退到系统字体，但标题的斜切效果会丢失。
+Only the **finance** theme textures are bundled to keep the repository small.
+The engine supports 7 themes (finance, press, terminal, banknote, casefile, chalk,
+pixelgame). To fetch the textures for the other themes from the upstream MIT project:
+
+~~~bash
+node scripts/fetch-upstream-assets.mjs
+~~~
+
+You do **not** need to do this for the demo or for the finance theme.
+
+## Using your own footage
+
+Put each spoken clip (or one long clip) under `public/clips/` and point `src` in your
+`select.json` at it, e.g. `clips/source.mp4`. Keep `work/`, `public/clips/` (except the
+demo clip) and `out/` out of git — `.gitignore` already does this.

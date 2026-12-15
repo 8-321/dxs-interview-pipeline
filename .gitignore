@@ -1,21 +1,31 @@
-# 素材与成片（隐私 / 体积）
+# --- real interview assets: never commit ---
 work/
-public/clips/
-public/music/
-public/fonts/
-public/logos/
-public/plates/
 out/
+remotion/out/
 *.wav
 *.mp3
-*.mp4
-*.mov
 *.m4a
-*.png
-*.jpg
-*.jpeg
+*.mov
+*.flv
 
-# 转写与逐字稿
+# media: only the demo clip and the bundled theme assets are tracked
+remotion/public/clips/*
+!remotion/public/clips/demo.mp4
+remotion/public/music/
+remotion/public/logos/
+remotion/public/plates/*
+!remotion/public/plates/fin_*.jpg
+remotion/public/styles7/*
+!remotion/public/styles7/fin7_*.jpg
+!remotion/public/styles7/paper_dark.jpg
+remotion/public/icons/*
+!remotion/public/icons/coins.png
+remotion/public/fx/*
+!remotion/public/fx/noise.png
+remotion/public/tex/*
+!remotion/public/tex/fiber.jpg
+
+# transcripts
 *segments*.json
 *segments*.txt
 units.json
@@ -24,17 +34,19 @@ sentences.json
 transcript*
 words.json
 
-# 依赖与缓存
+# dependencies & caches
 node_modules/
 __pycache__/
 *.pyc
 .venv/
 venv/
 
-# 生成物（示例数据编译产物除外，见 remotion/src/data/shots.json）
+# generated at compile / render time (demo shots.json is committed)
 remotion/keyframes.json
 remotion/sfx.json
+remotion/out_stills.log
+remotion/out_render.log
 
-# 系统
+# OS
 .DS_Store
 Thumbs.db

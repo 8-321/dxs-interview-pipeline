@@ -17,9 +17,13 @@ if (mode === 'stills') {
   }
 } else if (mode === 'video') {
   const [out, a, b, conc] = rest;
+  const dur = composition.durationInFrames;
+  const hasRange = a != null && a !== '*' && b != null && b !== '*';
+  const frameRange = hasRange ? [Math.max(0, Number(a)), Math.min(dur - 1, Number(b))] : [0, dur - 1];
+  console.log('frames', frameRange[0] + '-' + frameRange[1], 'of', dur);
   let last = -1;
   await renderMedia({composition, serveUrl, codec: 'h264', crf: 17, outputLocation: out, muted: true, concurrency: Number(conc || 6), puppeteerInstance: browser,
-    frameRange: a != null ? [Number(a), Number(b)] : undefined, timeoutInMilliseconds: 180000,
+    frameRange, timeoutInMilliseconds: 180000,
     onProgress: ({progress}) => {const p = Math.floor(progress * 100); if (p !== last && p % 5 === 0) {last = p; console.log('progress', p + '%', ((Date.now() - t0) / 1000).toFixed(0) + 's');}}});
 }
 await browser.close({silent: true});

@@ -1,133 +1,209 @@
-# 大学生采访 · AI 视频包装流水线
+# Interview Explainer Kit
 
-把一段「采访原声」做成 6 分钟左右的讲解型视频：
+**Turn a raw talking-head interview into a data-driven, motion-graphics explainer video — automatically.**
 
-**转写 → 断句 → 选段 → 时间轴 → 分镜 → Remotion 渲染 → 混音 → 抽帧质检**
+English · [中文](README.zh-CN.md)
 
-本仓库只保留**方法、脚本和示例数据**。原始素材、逐字稿、成片、受访者个人信息都没有上传，原因和检查方法见 [docs/02-隐私与版权.md](docs/02-隐私与版权.md)。
+[![License: MIT](https://img.shields.io/badge/License-MIT-2ea44f.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/Node-%3E%3D18-339933.svg)](https://nodejs.org)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB.svg)](https://www.python.org)
+[![Remotion](https://img.shields.io/badge/Remotion-4.0.242-0B84FF.svg)](https://www.remotion.dev)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff69b4.svg)](CONTRIBUTING.md)
 
-## 流水线
+![Demo — 30 second explainer rendered by this pipeline](docs/assets/demo.gif)
 
-```mermaid
-flowchart LR
-  A[采访原声 wav] --> B[faster-whisper 转写]
-  B --> C[长段二次转写]
-  C --> D[合并成句]
-  D --> E[切成 14-26 字的口播单元]
-  E --> F[人工选段 + 写字幕]
-  F --> G[timeline.json]
-  G --> H[story_core.py 编译分镜]
-  H --> I[shots.json / sfx.json / keyframes.json]
-  I --> J[Remotion 渲染画面]
-  A --> K[ffmpeg 混音]
-  J --> L[成片 mp4]
-  K --> L
-  L --> M[关键帧抽检 QA]
-```
+> The demo above is rendered from a **fictional** script by this repository itself:
+> 7 scenes, 739 frames, 1920×1080 @ 24fps, 30.81 s.
 
-## 目录
+## What this is
 
-| 路径 | 内容 |
+Subtitling tools give you text on top of a talking head. Explainer videos need more:
+big numbers that pop on the exact word, bar charts that build while the speaker talks,
+a profile wall that highlights each card on cue, transitions, sound effects — all timed
+to the voice.
+
+Interview Explainer Kit is a complete, reproducible pipeline for that:
+
+~~~text
+interview audio ──▶ faster-whisper ──▶ sentence / beat units ──▶ timeline.json
+                                                                      │
+                                                                scenes.py (Python DSL)
+                                                                      │
+                                                                      ▼
+                                       Remotion  ◀── shots.json + sfx.json + keyframes.json
+                                          │
+                                          ▼
+                                  1080p / 24fps explainer video
+~~~
+
+It was built for Chinese-language creator interviews, and every step is a small script
+you can read in a minute and replace.
+
+## Highlights
+
+- **8-step CLI pipeline** — transcribe, refine long segments, split sentences, build
+  speech units, select beats, build the timeline, compile, render. Plain Python, stdlib only
+  except the whisper step.
+- **Storyboard DSL** — write scenes in Python, not timeline XML. Attach a visual to the
+  exact moment a keyword is spoken: <code>G('S03').k('两百')</code>.
+- **Rich Remotion component library** — animated big numbers, horizontal/vertical bar
+  charts, card walls, comparison panels, flowcharts, tree diagrams, pie charts, timelines,
+  people-PiP with camera keyframes, 3D fly-ins and 8 transition types.
+- **7 themes** — finance, newspaper, terminal, banknote, case file, chalk, pixel game.
+- **Deterministic compile step** — <code>story_core.py</code> turns a timeline plus scene
+  files into a single <code>shots.json</code>; rendering never guesses timing.
+- **Self-contained demo** — bundle includes open-licensed fonts, theme textures and a
+  synthetic placeholder clip, so the demo renders on a clean clone.
+- **Privacy first** — the pipeline and the demo contain no personal data. The repo ships
+  with a checklist for scrubbing a real project before publishing.
+
+## Demo
+
+| Title card | Profile wall |
 |---|---|
-| `pipeline/` | 转写、断句、切片、选段、时间轴脚本（纯 Python） |
-| `remotion/` | Remotion 工程：分镜编译器 `story_core.py`、渲染入口、组件库 |
-| `sample/` | 一套虚构的示例数据，用来跑通全流程 |
-| `docs/` | 流程说明、隐私与版权清单 |
+| ![Title](docs/assets/01-title.jpg) | ![Profile wall](docs/assets/02-profile-wall.jpg) |
+| **Animated chart** | **Takeaway cards** |
+| ![Chart](docs/assets/03-income-chart.jpg) | ![Takeaways](docs/assets/04-takeaways.jpg) |
 
-## 环境
+The full 30-second render is attached to the [v1.0.0 release](https://github.com/8-321/dxs-interview-pipeline/releases/tag/v1.0.0).
 
-- Windows / macOS 均可，Node ≥ 18，Python 3.10+
-- `pip install faster-whisper`（转写），`ffmpeg` 在 PATH 里
-- `cd remotion && npm install`（首次会下载 Remotion 的 Chrome）
+Only the finance theme textures are bundled to keep the repo small. Run
+<code>node scripts/fetch-upstream-assets.mjs</code> to pull textures for the other six
+themes from the upstream MIT project.
 
-## 流程
+## Quick start
 
-### 1. 放素材
+Requirements: Node 18+, Python 3.10+, npm. Rendering needs ffmpeg on PATH; the first
+render downloads Remotion's headless Chrome automatically.
 
-```
-work/
-  source.wav          # 采访原声，16k 单声道即可
-```
+~~~bash
+git clone https://github.com/8-321/dxs-interview-pipeline.git
+cd dxs-interview-pipeline/remotion
+npm install
 
-### 2. 转写
+npm run story     # compile the demo storyboard  -> src/data/shots.json
+npm run stills    # render 7 check frames        -> out/stills/f_*.png
+npm run video     # render the full demo         -> out/demo.mp4
+~~~
 
-```bash
+On Windows, if <code>python</code> opens the Microsoft Store, run
+<code>npm run story</code> with a real interpreter: <code>python story_core.py ../sample/timeline.demo.json ../sample/scenes_demo.py</code>.
+
+Expected numbers from a clean demo run:
+
+| Step | Output | Size |
+|---|---|---|
+| <code>npm run story</code> | 739 frames / 30.81 s / 7 scenes / 12 subtitle cues / 9 sfx | <code>shots.json</code> |
+| <code>npm run stills</code> | 7 PNG frames at 1920×1080 | ≈ 3 MB each |
+| <code>npm run video</code> | 1920×1080, 24 fps, H.264 | ≈ 28 MB |
+
+## Storyboard in 30 seconds
+
+A timeline is a list of clips, each with the time window, the spoken text and the subtitle:
+
+~~~json
+{"id": "S03", "kind": "clip", "src": "clips/source.mp4", "tin": 8.45, "tout": 11.68,
+ "say": "启动成本其实不到两百块", "sub": "启动成本其实不到两百块"}
+~~~
+
+A scene file is plain Python. Every element is placed relative to the exact second a
+keyword is spoken:
+
+~~~python
+def cost():
+    A = G('S03')                         # handle on segment S03
+    t0, t1 = A.t0, A.t1
+    sc = Scene('cost', t0, {'type': 'dark', 'v': 3, 'particles': True})
+    sc.cam(t0, x=930, y=500, s=1.12)     # camera keyframe
+    sc.add('bignum', t0 + 0.02, v='200', unit='块', kicker='启动成本',
+           count=[0, 200, 0], anim='zoom', sfx='kaching')
+    sc.add('tag', t0 + 0.5, txt='≈ 一顿饭钱', x=1430, y=300, size=44)
+    show(sc, t0, t1)
+~~~
+
+Compile and render:
+
+~~~bash
+python story_core.py timeline.json scenes.py   # -> src/data/shots.json, sfx.json, keyframes.json
+node render.mjs stills out/stills 53 176        # spot-check frames
+node render.mjs video out/video.mp4 * * 6       # full render, 6 workers
+~~~
+
+See [sample/scenes_demo.py](sample/scenes_demo.py) for 7 complete scenes and
+[docs/01-流程.md](docs/01-流程.md) for every field and helper.
+
+## Bring your own interview
+
+~~~bash
+# 1. Put the cleaned voice track at work/source.wav, then transcribe
 python pipeline/transcribe.py --audio work/source.wav --out work/raw_segments.json
 python pipeline/refine_long.py --audio work/source.wav --segments work/raw_segments.json --out work/refined_segments.json
-```
 
-### 3. 断句与切片
-
-```bash
-python pipeline/make_sentences.py --in work/refined_segments.json --out work/sentences.json
+# 2. Split into 14–26 character speech units you can skim as text
 python pipeline/build_units.py --in work/refined_segments.json --out work/units.json --txt work/units.txt
-python pipeline/dump_segments.py --in work/refined_segments.json --out work/segments.txt
-```
 
-`units.txt` 每行是 `u001  12.30-15.80 (18) 文本`，方便通读挑选。
-
-### 4. 选段 → 时间轴
-
-写一个选段表（示例见 `sample/select.demo.json`）：
-
-```json
-[
-  ["u001", "hook",  "字幕文字", 0, 0],
-  ["u002", "who",   "字幕文字", 0.6, 0]
-]
-```
-
-第 4、5 列是首尾各切掉多少秒。然后：
-
-```bash
-python pipeline/build_timeline.py --units work/units.json --select sample/select.demo.json   --out work/timeline_clips.json --edit-map work/edit_map.json
-
+# 3. Pick units in select.json -> timeline -> finalize with title and end cards
+python pipeline/build_timeline.py --units work/units.json --select work/select.json --out work/timeline_clips.json
 python pipeline/finalize_timeline.py --in work/timeline_clips.json --out work/timeline.json
-```
+~~~
 
-`timeline.json` 就是分镜编译器的输入：每个 clip 有 `id / src / tin / tout / say / sub`。
+Then write a scene file and compile it from <code>remotion/</code>:
 
-### 5. 写分镜
+~~~bash
+python story_core.py ../work/timeline.json ./scenes.py
+~~~
 
-`sample/scenes_demo.py` 是 6 个场景的最小示例（片名、人物卡、成本、收入、快问快答、片尾）。核心 API：
+Drop your presenter clip at <code>remotion/public/clips/source.mp4</code> and set
+<code>src</code> in <code>select.json</code> to <code>clips/source.mp4</code>. Everything is
+local; no API key, no cloud service, no upload.
 
-```python
-sc = Scene('cost', T.t0, {'type': 'dark'})
-sc.add('bignum', T.t0 + 0.02, v='200', unit='块', kicker='启动成本')
-show(sc, T.t0, T.t1)
-```
+## Repository layout
 
-时间对齐用关键词：`G('S03').k('两百')` 返回这句话里「两百」被说出的绝对秒数。
+| Path | What it is |
+|---|---|
+| <code>pipeline/</code> | Transcription, refinement, sentence/unit building, timeline assembly |
+| <code>remotion/story_core.py</code> | Storyboard compiler (timeline + scenes → <code>shots.json</code>) |
+| <code>remotion/src/</code> | Remotion composition, 7 theme styles and the element library |
+| <code>remotion/render.mjs</code> | CLI for stills and video incl. frame-range clamping |
+| <code>sample/</code> | Fictional end-to-end dataset used by the demo and the tests |
+| <code>remotion/public/</code> | Open-licensed fonts, theme textures, synthetic demo clip |
+| <code>tests/</code> | Pipeline + compiler integration tests |
+| <code>docs/</code> | Workflow reference, privacy/licensing checklist, screenshots |
 
-### 6. 编译分镜
+## Tests
 
-```bash
-cd remotion
-python story_core.py ../sample/timeline.demo.json ../sample/scenes_demo.py
-```
+~~~bash
+python -m unittest discover -s tests -v
+~~~
 
-输出：`src/data/shots.json`、`sfx.json`、`keyframes.json`。
+The suite compiles the demo storyboard from scratch in a temporary directory and asserts
+total duration, frame count, contiguous scene coverage, subtitle and SFX outputs, plus a
+guard that the sample files contain no local paths or personal identifiers.
 
-### 7. 渲染
+## Privacy by design
 
-```bash
-node render.mjs stills out/stills 120 360     # 抽关键帧检查
-node render.mjs video out/video.mp4 0 9999 6  # 全片渲染
-```
+This repository was extracted from a real client interview project, and everything that
+could identify the speaker was left behind: raw audio, footage, transcripts, the real
+storyboard, and export files are not in the repo or its history. The demo uses a fictional
+script and a synthetic gradient clip. If you publish a fork of a real project, read
+[docs/02-隐私与版权.md](docs/02-隐私与版权.md) first — it lists what to exclude, how to
+scan for leaks, and how to rewrite history if something slips through.
 
-### 8. 混音与质检
+## Roadmap
 
-- 人声：`ffmpeg -i source.wav -af loudnorm=I=-19.5:TP=-1.5:LRA=11 voice.wav`
-- 音乐垫底约 -33 LUFS，转折处用 `sfx.json` 里的时间点贴音效
-- 抽 10-20 帧看字幕压边、数字遮挡、人脸位置，再整体回放一遍
+- [ ] <code>npx interview-explainer new</code> project scaffolder
+- [ ] Automatic beat detection and hook suggestions from transcripts
+- [ ] Browser timeline editor that previews the Remotion composition live
+- [ ] One-command audio mixdown (voice normalization + music ducking + SFX)
+- [ ] More language presets and vertical 9:16 layouts
 
-## 示例数据能跑到哪一步
+Suggestions and PRs are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-`sample/` 里的数据是**虚构的**，可以直接跑 `story_core.py` 验证分镜编译；渲染需要自备 `public/clips/*.mp4`、字体和音乐。
+## License
 
-## 常见坑
+MIT. The storyboard engine and component library are adapted from
+[howoneai/xiaolin-explainer-packaging](https://github.com/howoneai/xiaolin-explainer-packaging)
+(MIT); bundled fonts are SIL OFL 1.1. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+and [LICENSE](LICENSE).
 
-- whisper 长段会丢句：超过 12 秒的段切出来二次转写，再合并。
-- 中文 JSON 在 Windows 下容易按 GBK 打开：所有脚本显式 `encoding='utf-8'`，运行时设 `PYTHONUTF8=1`。
-- Remotion 首次渲染要联网下载 Chrome；离线机器先跑一次 `npx remotion browser ensure`。
-- 素材帧率要和合成帧率对齐（本项目 24fps），否则会出现重复帧、观感发顿。
+If this project saves you an editing weekend, a ⭐ helps more creators find it.
